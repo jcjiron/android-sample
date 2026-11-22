@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Smoke test en emulador con los builds release (R8). Prueba arranque, red, Room y
-# los 4 componentes de Android en :app. Las capturas quedan en smoke/.
+# Smoke test en emulador con los builds release (R8). Prueba arranque, red y Room en las
+# apps de arquitectura, los 4 componentes en :app-fundamentals y las demos de
+# :app-coroutines. Las capturas quedan en smoke/.
 set -uo pipefail
 mkdir -p smoke
 status=0
@@ -31,6 +32,19 @@ check() { # $1 nombre, $2 resultado (0 = ok)
   adb exec-out screencap -p > "smoke/$(echo "$1" | tr ' /:' '___').png"
 }
 
+# Desliza la lista hacia arriba hasta que aparezca el texto $1 (las cards de abajo no se ven).
+scroll_to_text() {
+  local size w h
+  size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
+  w=${size%x*}; h=${size#*x}
+  for _ in $(seq 1 8); do
+    dump | grep -q "text=\"$1\"" && return 0
+    adb shell input swipe $((w / 2)) $((h * 45 / 100)) $((w / 2)) $((h * 20 / 100)) 300
+    sleep 1
+  done
+  return 1
+}
+
 launch() { adb shell monkey -p "$1" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
 
 # El emulador termina de arrancar antes de tener internet; esperar a que la API responda.
@@ -39,7 +53,11 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
-# --- MVI y MVP: siguen abriendo y mostrando datos ---
+# --- Apps de arquitectura: MVVM, MVI y MVP abren y muestran datos ---
+adb install -r app/build/outputs/apk/release/app-release.apk >/dev/null
+launch $APP
+wait_text "Rick Sanchez"; check "$APP (MVVM) lista" $?
+adb shell am force-stop $APP
 for pkg in $APP.mvi $APP.mvp; do
   apk=app-${pkg##*.}/build/outputs/apk/release/app-${pkg##*.}-release.apk
   adb install -r "$apk" >/dev/null
@@ -48,12 +66,24 @@ for pkg in $APP.mvi $APP.mvp; do
   adb shell am force-stop "$pkg"
 done
 
-# --- :app (MVVM) con los 4 componentes ---
-adb install -r app/build/outputs/apk/release/app-release.apk >/dev/null
-adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
+# --- :app-coroutines: Job cancela a los hermanos, SupervisorJob no ---
+COR=$APP.coroutines
+adb install -r app-coroutines/build/outputs/apk/release/app-coroutines-release.apk >/dev/null
+launch $COR
+wait_text "Toca una demo" 15; check "$COR abre" $?
+scroll_to_text "Job normal" && tap_text "Job normal" && wait_text "C: me cancelaron" 15
+check "Coroutines Job normal cancela hermanos" $?
+scroll_to_text "SupervisorJob" && tap_text "SupervisorJob" && wait_text "C: terminé" 15
+check "Coroutines SupervisorJob protege hermanos" $?
+adb shell am force-stop $COR
+
+# --- :app-fundamentals: los 4 componentes ---
+FUN=$APP.fundamentals
+adb install -r app-fundamentals/build/outputs/apk/release/app-fundamentals-release.apk >/dev/null
+adb shell pm grant $FUN android.permission.POST_NOTIFICATIONS
 adb logcat -c
-launch $APP
-wait_text "Rick Sanchez"; check "app lista" $?
+launch $FUN
+wait_text "Rick Sanchez"; check "$FUN lista" $?
 
 # Activity: tocar la card abre el detalle (Intent explícito).
 # (Se busca "Especie": en la pantalla chica del emulador "Compartir" queda fuera de la vista.)
@@ -82,7 +112,7 @@ for _ in $(seq 1 30); do adb shell ping -c 1 -W 2 rickandmortyapi.com >/dev/null
 # ContentProvider cerrado: alguien sin la firma (adb) recibe Permission Denial.
 # Cerrado = no regresa ningún renglón Y Android registró el "Permission Denial".
 adb logcat -c
-adb shell content query --uri content://$APP.provider/characters > smoke/provider.txt 2>&1
+adb shell content query --uri content://$FUN.provider/characters > smoke/provider.txt 2>&1
 echo "  content query → $(head -c 300 smoke/provider.txt | tr '\n' ' ')"
 denied=1
 if ! grep -q "Row:" smoke/provider.txt; then

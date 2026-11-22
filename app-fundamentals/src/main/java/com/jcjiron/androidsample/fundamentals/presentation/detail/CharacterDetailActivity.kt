@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.presentation.detail
+package com.jcjiron.androidsample.fundamentals.presentation.detail
 
 import android.content.Context
 import android.content.Intent
@@ -9,7 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import com.jcjiron.androidsample.R
+import com.jcjiron.androidsample.fundamentals.R
 import com.jcjiron.androidsample.core.domain.model.Character
 import com.jcjiron.androidsample.core.presentation.theme.AndroidSampleTheme
 import dagger.hilt.android.AndroidEntryPoint

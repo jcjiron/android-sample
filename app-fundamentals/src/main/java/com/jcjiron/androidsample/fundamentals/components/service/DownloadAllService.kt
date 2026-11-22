@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.components.service
+package com.jcjiron.androidsample.fundamentals.components.service
 
 import android.Manifest
 import android.app.Notification
@@ -15,8 +15,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.jcjiron.androidsample.R
-import com.jcjiron.androidsample.components.receiver.DownloadEvents
+import com.jcjiron.androidsample.fundamentals.R
+import com.jcjiron.androidsample.fundamentals.components.receiver.DownloadEvents
 import com.jcjiron.androidsample.core.domain.repository.CharacterRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope

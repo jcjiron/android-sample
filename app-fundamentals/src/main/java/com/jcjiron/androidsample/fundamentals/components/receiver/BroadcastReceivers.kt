@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.components.receiver
+package com.jcjiron.androidsample.fundamentals.components.receiver
 
 import android.content.BroadcastReceiver
 import android.content.Context

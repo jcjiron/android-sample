@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.presentation.detail
+package com.jcjiron.androidsample.fundamentals.presentation.detail
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.SavedStateHandle

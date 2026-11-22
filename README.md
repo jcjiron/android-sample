@@ -1,8 +1,14 @@
 # android-sample
 
 Demo de Android que consume la [Rick and Morty API](https://rickandmortyapi.com/documentation).
-El mismo demo está hecho **tres veces, con tres arquitecturas distintas**, para comparar patrones
-resolviendo exactamente el mismo problema. Cada app tiene tres pestañas:
+Son cinco apps, cada una para explicar un tema:
+
+- **Arquitectura** (`:app`, `:app-mvi`, `:app-mvp`): el mismo demo hecho tres veces con
+  MVVM, MVI y MVP, para comparar patrones resolviendo exactamente el mismo problema.
+- **Fundamentos** (`:app-fundamentals`): los 4 componentes de Android.
+- **Coroutines** (`:app-coroutines`): hilos, `launch`/`async`, cancelación y `Job` vs `SupervisorJob`.
+
+Las tres apps de arquitectura tienen tres pestañas:
 
 1. **Personajes**: lista con scroll infinito, pull-to-refresh y caché offline en Room.
 2. **Variables**: los tipos de variables de Kotlin, con el resultado de correr cada ejemplo.
@@ -16,15 +22,20 @@ resolviendo exactamente el mismo problema. Cada app tiene tres pestañas:
 | `:app` | **MVVM** (ViewModel + LiveData). Es la que se sube a Play Store | `com.jcjiron.androidsample` |
 | `:app-mvi` | **MVI** (State + Intent + Reducer, StateFlow) | `com.jcjiron.androidsample.mvi` |
 | `:app-mvp` | **MVP** (Contract + Presenter + View) | `com.jcjiron.androidsample.mvp` |
+| `:app-fundamentals` | **Fundamentos**: Activity, Service, BroadcastReceiver y ContentProvider | `com.jcjiron.androidsample.fundamentals` |
+| `:app-coroutines` | **Coroutines**: dispatchers e hilos, `withContext`, `launch`/`async`, cancelación, `Job` vs `SupervisorJob` | `com.jcjiron.androidsample.coroutines` |
 
-Las tres apps comparten datos, tema y la UI de la lista (`CharactersContent`, que no tiene estado).
-**Lo único que cambia es quién maneja el estado**, y eso es lo que se compara. Las tres se pueden
-instalar a la vez en el mismo teléfono (*R&M MVVM*, *R&M MVI*, *R&M MVP*).
+Las tres apps de arquitectura comparten datos, tema y la UI de la lista (`CharactersContent`, que
+no tiene estado). **Lo único que cambia es quién maneja el estado**, y eso es lo que se compara.
+Las cinco se pueden instalar a la vez en el mismo teléfono (*R&M MVVM*, *R&M MVI*, *R&M MVP*,
+*R&M Fundamentos*, *R&M Coroutines*).
 
 ```
-:app  ─┐
-:app-mvi ─┼──▶ :core  (domain ← data, di, theme, UI sin estado)
-:app-mvp ─┘
+:app ──────────────┐
+:app-mvi ──────────┤
+:app-mvp ──────────┼──▶ :core  (domain ← data, di, theme, UI sin estado)
+:app-fundamentals ─┤
+:app-coroutines ───┘
 ```
 
 ## Los tres patrones, lado a lado
@@ -90,7 +101,7 @@ app-mvp/   → presentation/characters/CharactersContract.kt, CharactersPresente
 signing/   → llaves de firma (no van en git)
 ```
 
-## Los 4 componentes de Android (en `:app`)
+## Fundamentos: los 4 componentes de Android (`:app-fundamentals`)
 
 | Componente | Archivo | Qué hace en el demo |
 |---|---|---|
@@ -107,18 +118,34 @@ adb shell cmd connectivity airplane-mode enable
 adb shell cmd connectivity airplane-mode disable
 
 # El ContentProvider está cerrado: adb no tiene la firma de la app
-adb shell content query --uri content://com.jcjiron.androidsample.provider/characters
-# → SecurityException: Permission Denial ... requires com.jcjiron.androidsample.permission.READ_CHARACTERS
+adb shell content query --uri content://com.jcjiron.androidsample.fundamentals.provider/characters
+# → SecurityException: Permission Denial ... requires com.jcjiron.androidsample.fundamentals.permission.READ_CHARACTERS
 ```
 
 Otra app de la empresa, firmada con la misma llave, lo lee así:
 
 ```xml
-<uses-permission android:name="com.jcjiron.androidsample.permission.READ_CHARACTERS" />
+<uses-permission android:name="com.jcjiron.androidsample.fundamentals.permission.READ_CHARACTERS" />
 ```
 ```kotlin
-contentResolver.query(Uri.parse("content://com.jcjiron.androidsample.provider/characters"), null, null, null, null)
+contentResolver.query(Uri.parse("content://com.jcjiron.androidsample.fundamentals.provider/characters"), null, null, null, null)
 ```
+
+## Coroutines (`:app-coroutines`)
+
+Una pantalla con demos que se ejecutan al tocarlas y una **consola** que muestra, para cada paso,
+cuántos milisegundos pasaron y **en qué hilo corrió** (`main`, `DefaultDispatcher-worker-1`…).
+El código está en `presentation/CoroutinesViewModel.kt`.
+
+| Demo | Qué enseña |
+|---|---|
+| **Dispatchers** | `Main` (hilo de la UI), `IO` (red/disco), `Default` (cálculo pesado) y `Unconfined` (sigue en el hilo donde despierta). La consola muestra el nombre real de cada hilo |
+| **withContext** | Cambiar de hilo solo para un bloque y regresar con el resultado sin congelar la UI |
+| **launch vs async** | Tres tareas de 700 ms: una tras otra ~2.1 s, con `async` en paralelo ~0.7 s |
+| **async con la API real** | Lo mismo con peticiones reales a la API: 3 páginas secuenciales contra 3 en paralelo |
+| **Cancelación** | `cancelAndJoin()`, `isActive`, y por qué el `finally` siempre corre |
+| **Job normal** | Tres hijos; B falla y el padre cancela a **todos** (A y C no terminan) |
+| **SupervisorJob** | Los mismos tres hijos; B falla y **solo B muere** (A y C terminan). Es lo que usa `viewModelScope` |
 
 ## Publicar en Play Store
 
@@ -135,7 +162,9 @@ Sin llaves el proyecto sigue compilando: el release se firma con la llave debug 
 
 ### Foreground service (`dataSync`)
 
-`DownloadAllService` es un foreground service de tipo `dataSync`. Al subir la app, Play Console pide
+`:app` (la de Play Store) no usa foreground services. `DownloadAllService` vive en
+`:app-fundamentals`; si algún día se publica una app con un servicio así, este es el trámite:
+es un foreground service de tipo `dataSync` y Play Console pide
 declararlo en **App content → Foreground service permissions**: elegir *Data sync*, explicar para
 qué se usa ("descargar el catálogo de personajes para usarlo sin conexión") y adjuntar un video
 corto mostrando el botón *Descargar todo* y la notificación de progreso. En Android 15 este tipo de
@@ -164,6 +193,8 @@ servicio tiene un límite de 6 horas al día; esta descarga tarda segundos.
 ./gradlew :app:installDebug       # MVVM
 ./gradlew :app-mvi:installDebug   # MVI
 ./gradlew :app-mvp:installDebug   # MVP
+./gradlew :app-fundamentals:installDebug   # 4 componentes de Android
+./gradlew :app-coroutines:installDebug     # coroutines e hilos
 ```
 
 En Android Studio, elegir el módulo en el selector de configuración junto al botón Run.

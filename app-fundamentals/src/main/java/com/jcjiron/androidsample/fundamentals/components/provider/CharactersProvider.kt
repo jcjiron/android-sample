@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.components.provider
+package com.jcjiron.androidsample.fundamentals.components.provider
 
 import android.content.ContentProvider
 import android.content.ContentUris

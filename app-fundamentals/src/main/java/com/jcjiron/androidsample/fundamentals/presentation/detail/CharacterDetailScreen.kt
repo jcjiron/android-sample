@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.presentation.detail
+package com.jcjiron.androidsample.fundamentals.presentation.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import coil.compose.AsyncImage
-import com.jcjiron.androidsample.R
+import com.jcjiron.androidsample.fundamentals.R
 import com.jcjiron.androidsample.core.domain.model.Character
 import com.jcjiron.androidsample.core.presentation.characters.StatusBadge
 import com.jcjiron.androidsample.core.presentation.theme.AppTheme
