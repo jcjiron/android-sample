@@ -1,4 +1,5 @@
 <resources>
     <!-- app_name ya no vive aquí: cada build type lo define con resValue en app/build.gradle.kts -->
-    <string name="build_info_title">Así se compiló esta app</string>
+    <string name="variables_intro">Los tipos de variables y declaraciones de Kotlin. El resultado de cada tarjeta se calcula corriendo ese mismo código dentro de la app.</string>
+    <string name="example_result">RESULTADO</string>
 </resources>
