@@ -10,17 +10,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.jcjiron.androidsample.BuildConfig
 import com.jcjiron.androidsample.R
 import com.jcjiron.androidsample.presentation.theme.AndroidSampleTheme
+import com.jcjiron.androidsample.presentation.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,18 +60,29 @@ data class BuildInfo(
 
 @Composable
 fun BuildInfoScreen(info: BuildInfo, modifier: Modifier = Modifier) {
+    // Ningún valor suelto: espacios, colores, letras y formas salen del tema.
+    val dimens = AppTheme.dimens
     Column(
-        modifier = modifier.padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = modifier.padding(dimens.spaceLarge),
+        verticalArrangement = Arrangement.spacedBy(dimens.spaceMedium)
     ) {
         Text(
             text = "Hola, Android",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimens.cardElevation),
+        ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.padding(dimens.spaceMedium),
+                verticalArrangement = Arrangement.spacedBy(dimens.spaceSmall)
             ) {
                 Text(
                     text = stringResource(R.string.build_info_title),
@@ -87,22 +100,38 @@ fun BuildInfoScreen(info: BuildInfo, modifier: Modifier = Modifier) {
 @Composable
 private fun InfoRow(label: String, value: String) {
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelMedium)
-        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(text = value, style = AppTheme.codeTextStyle)
     }
 }
 
-@Preview(showBackground = true)
+private val PreviewInfo = BuildInfo(
+    applicationId = "com.jcjiron.androidsample.debug",
+    versionName = "1.0.0-debug",
+    buildType = "debug",
+    baseUrl = "https://rickandmortyapi.com/api/",
+)
+
+@Preview(name = "Claro", showBackground = true)
 @Composable
 fun BuildInfoScreenPreview() {
-    AndroidSampleTheme {
-        BuildInfoScreen(
-            BuildInfo(
-                applicationId = "com.jcjiron.androidsample.debug",
-                versionName = "1.0.0-debug",
-                buildType = "debug",
-                baseUrl = "https://rickandmortyapi.com/api/",
-            )
-        )
+    AndroidSampleTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BuildInfoScreen(PreviewInfo)
+        }
+    }
+}
+
+@Preview(name = "Oscuro", showBackground = true)
+@Composable
+fun BuildInfoScreenDarkPreview() {
+    AndroidSampleTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            BuildInfoScreen(PreviewInfo)
+        }
     }
 }
