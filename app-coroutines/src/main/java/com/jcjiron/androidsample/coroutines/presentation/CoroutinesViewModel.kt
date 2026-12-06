@@ -5,15 +5,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jcjiron.androidsample.core.domain.repository.CharacterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,6 +57,9 @@ class CoroutinesViewModel @Inject constructor(
                     Demo.WITH_CONTEXT -> withContextDemo()
                     Demo.LAUNCH_VS_ASYNC -> launchVsAsync()
                     Demo.ASYNC_API -> asyncWithApi()
+                    Demo.CANCELLATION -> cancellation()
+                    Demo.JOB -> family(supervisor = false)
+                    Demo.SUPERVISOR_JOB -> family(supervisor = true)
                 }
                 log("■ Fin")
             } finally {
@@ -116,6 +127,60 @@ class CoroutinesViewModel @Inject constructor(
     }
 
     private fun Result<Boolean>.label() = if (isSuccess) "ok" else "error (${exceptionOrNull()?.javaClass?.simpleName})"
+
+    private suspend fun cancellation() = coroutineScope {
+        val worker = launch(Dispatchers.Default) {
+            try {
+                var step = 0
+                while (isActive) {
+                    log("Trabajando… paso ${++step}")
+                    delay(300)
+                }
+            } finally {
+                log("finally: limpio recursos aunque me cancelen")
+            }
+        }
+        delay(1_200)
+        log("Cancelo el job")
+        worker.cancelAndJoin()
+        log("job.isCancelled = ${worker.isCancelled}")
+    }
+
+    /**
+     * Tres hijos en un scope propio. Con [Job] el error de B cancela a todos;
+     * con [SupervisorJob] solo muere B. El handler atrapa el error para que la app no truene.
+     */
+    private suspend fun family(supervisor: Boolean) {
+        val handler = CoroutineExceptionHandler { _, error -> log("Handler atrapó: ${error.message}") }
+        val parent = if (supervisor) SupervisorJob() else Job()
+        val scope = CoroutineScope(parent + Dispatchers.Default + handler)
+        log(if (supervisor) "Padre: SupervisorJob()" else "Padre: Job()")
+
+        listOf(
+            scope.launch { child("A", 1_500) },
+            scope.launch {
+                log("B: empiezo")
+                delay(500)
+                log("B: ¡fallo!")
+                error("B explotó")
+            },
+            scope.launch { child("C", 1_000) },
+        ).joinAll()
+
+        log("¿Padre sigue activo? ${parent.isActive}")
+        scope.cancel()
+    }
+
+    private suspend fun child(name: String, millis: Long) {
+        try {
+            log("$name: empiezo")
+            delay(millis)
+            log("$name: terminé ✅")
+        } catch (e: CancellationException) {
+            log("$name: me cancelaron ❌")
+            throw e
+        }
+    }
 
     // --- Consola -----------------------------------------------------------------------------
 

@@ -22,4 +22,19 @@ enum class Demo(val title: String, val description: String) {
         description = "Lo mismo pero con peticiones reales a la API de Rick and Morty: " +
             "3 páginas una tras otra contra 3 páginas al mismo tiempo con async.",
     ),
+    CANCELLATION(
+        title = "Cancelación",
+        description = "Una coroutine que trabaja en ciclo se cancela a los 1.2 s. " +
+            "delay() revisa si la cancelaron y el bloque finally siempre corre para limpiar.",
+    ),
+    JOB(
+        title = "Job normal",
+        description = "Tres hijos A, B y C. B falla a los 0.5 s. Con un Job normal el error sube al padre, " +
+            "y el padre cancela a TODOS sus hijos: A y C no terminan.",
+    ),
+    SUPERVISOR_JOB(
+        title = "SupervisorJob",
+        description = "Los mismos tres hijos, pero con SupervisorJob. B falla y solo B muere: " +
+            "A y C terminan bien. Es lo que usa viewModelScope por dentro.",
+    ),
 }
