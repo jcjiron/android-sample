@@ -78,7 +78,9 @@ android {
             buildConfigField("String", "BASE_URL", "\"https://rickandmortyapi.com/api/\"")
         }
         release {
-            isMinifyEnabled = false // R8 se activa en el episodio de R8 / ProGuard
+            // R8: reduce, optimiza y ofusca el código; quita recursos que no se usan.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

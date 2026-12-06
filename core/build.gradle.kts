@@ -17,6 +17,8 @@ android {
 
     defaultConfig {
         minSdk = 26
+        // Reglas de R8 que viajan con este módulo a cualquier app que lo use.
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {

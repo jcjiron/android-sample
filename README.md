@@ -160,10 +160,20 @@ generarlas en Android Studio está en [`signing/README.md`](signing/README.md). 
 
 Sin llaves el proyecto sigue compilando: el release se firma con la llave debug y Gradle avisa.
 
+### R8 / ProGuard
+
+- `release` tiene `isMinifyEnabled = true` e `isShrinkResources = true`.
+- Las reglas de Retrofit, kotlinx.serialization y los modelos (`-keep` de los DTOs en
+  `data/remote` y de los `*Entity` de Room) están en `core/consumer-rules.pro`. Viajan solas a
+  cada app que usa `:core`.
+- `app/proguard-rules.pro` conserva números de línea para los stack traces. Subir
+  `app/build/outputs/mapping/release/mapping.txt` a Play Console para desofuscar crashes.
+- **Probar el release en un teléfono antes de subirlo**: `./gradlew :app:installRelease`.
+
 ## Build types y flavors
 
 - `debug`: `applicationIdSuffix = ".debug"`, logging HTTP completo.
-- `release`: sin sufijo.
+- `release`: sin sufijo, R8 activado.
 - Cada build type define `BuildConfig.BASE_URL` con `buildConfigField` (`buildConfig = true`).
 - Los product flavors (`dev` / `prod`) están declarados y comentados en `app/build.gradle.kts`.
 
