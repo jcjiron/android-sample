@@ -1,8 +1,12 @@
 <resources>
     <!-- app_name ya no vive aquí: cada build type lo define con resValue en app/build.gradle.kts -->
+    <string name="architecture_label">Arquitectura: %1$s</string>
+    <string name="tab_characters">Personajes</string>
     <string name="tab_variables">Variables</string>
     <string name="tab_scope_functions">Scope functions</string>
     <string name="variables_intro">Los tipos de variables y declaraciones de Kotlin. El resultado de cada tarjeta se calcula corriendo ese mismo código dentro de la app.</string>
     <string name="scope_functions_intro">let, run, with, apply y also ejecutan un bloque sobre un objeto. Cambian en cómo lo nombras dentro del bloque (it o this) y en qué regresan.</string>
     <string name="example_result">RESULTADO</string>
+    <string name="error_network">No se pudo conectar con el servidor. Mostrando datos guardados.</string>
+    <string name="load_more">Cargar más</string>
 </resources>
