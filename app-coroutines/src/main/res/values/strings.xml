@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">R&amp;M Coroutines</string>
+    <string name="main_title">Coroutines e hilos</string>
+    <string name="demo_tap_to_run">▶ Toca para ejecutar</string>
+    <string name="demo_running">Ejecutando…</string>
+    <string name="console_empty">Toca una demo. Aquí verás en qué hilo corre cada paso.</string>
+    <string name="console_line">+%1$4d ms [%2$s] %3$s</string>
+</resources>
