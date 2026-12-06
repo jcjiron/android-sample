@@ -6,10 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
-import com.jcjiron.androidsample.data.local.LocalDataSource
-import com.jcjiron.androidsample.data.local.toDomain
-import com.jcjiron.androidsample.data.remote.RemoteDataSource
-import com.jcjiron.androidsample.data.remote.toEntity
+import com.jcjiron.androidsample.domain.repository.CharacterRepository
 import com.jcjiron.androidsample.presentation.theme.AndroidSampleTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -18,27 +15,24 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    // Prueba temporal de red + base de datos: en el episodio 10 esto lo hace el repositorio.
+    // Ya solo pedimos el contrato del dominio: la Activity no sabe que existen Retrofit ni Room.
+    // Prueba temporal: el próximo viernes esto lo hace el ViewModel.
     @Inject
-    lateinit var remoteDataSource: RemoteDataSource
-
-    @Inject
-    lateinit var localDataSource: LocalDataSource
+    lateinit var repository: CharacterRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 1. Observa la base de datos: se imprime cada vez que cambia.
         lifecycleScope.launch {
-            localDataSource.observeCharacters().collect { entities ->
-                val first = entities.firstOrNull()?.toDomain()
-                Log.d("AndroidSample", "En Room: ${entities.size} personajes. Primero: $first")
+            repository.observeCharacters().collect { characters ->
+                Log.d("AndroidSample", "Personajes: ${characters.size}. Último: ${characters.lastOrNull()?.name}")
             }
         }
-        // 2. Descarga la página 1 y la guarda.
         lifecycleScope.launch {
-            runCatching { remoteDataSource.getCharacters(page = 1) }
-                .onSuccess { page -> localDataSource.saveCharacters(page.results.map { it.toEntity() }) }
-                .onFailure { error -> Log.e("AndroidSample", "Falló la red", error) }
+            repository.fetchPage(page = 1)
+                .onSuccess { hasMore -> Log.d("AndroidSample", "Página 1 lista. ¿Hay más? $hasMore") }
+                .onFailure { error -> Log.e("AndroidSample", "Sin red; se queda lo guardado", error) }
+            repository.fetchPage(page = 2)
+                .onSuccess { hasMore -> Log.d("AndroidSample", "Página 2 lista. ¿Hay más? $hasMore") }
         }
         enableEdgeToEdge()
         setContent {
