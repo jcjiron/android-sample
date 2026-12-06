@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 rootProject.name = "AndroidSample"
 include(":core")
 include(":app")      // MVVM
+include(":app-mvi")  // mismo demo con MVI
