@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Service: foreground service de tipo dataSync (Play Console pide declararlo). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Android 13+: permiso para mostrar la notificación de progreso. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".FundamentalsApp"
         android:allowBackup="true"
@@ -23,6 +29,12 @@
         <activity
             android:name=".presentation.detail.CharacterDetailActivity"
             android:exported="false" />
+
+        <!-- Service: descarga todo para usar la app offline. -->
+        <service
+            android:name=".components.service.DownloadAllService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 
 </manifest>

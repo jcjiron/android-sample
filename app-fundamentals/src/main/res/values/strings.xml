@@ -11,4 +11,11 @@
     <string name="detail_gender">Género</string>
     <string name="detail_origin">Origen</string>
     <string name="detail_location">Última ubicación</string>
+
+    <!-- Service -->
+    <string name="download_all_action">Descargar todo</string>
+    <string name="download_channel_name">Descargas</string>
+    <string name="download_notification_title">Descargando personajes para usar sin internet</string>
+    <string name="download_notification_starting">Iniciando…</string>
+    <string name="download_notification_progress">Página %1$d de %2$d</string>
 </resources>
