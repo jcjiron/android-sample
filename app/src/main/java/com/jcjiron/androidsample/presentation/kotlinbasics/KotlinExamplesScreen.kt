@@ -33,6 +33,15 @@ fun KotlinVariablesScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun ScopeFunctionsScreen(modifier: Modifier = Modifier) {
+    KotlinExamplesList(
+        intro = stringResource(R.string.scope_functions_intro),
+        examples = ScopeFunctionExamples.all,
+        modifier = modifier,
+    )
+}
+
+@Composable
 private fun KotlinExamplesList(
     intro: String,
     examples: List<KotlinExample>,
@@ -131,12 +140,12 @@ private fun KotlinVariablesPreview() {
     }
 }
 
-@Preview(name = "Variables (oscuro)", showBackground = true)
+@Preview(name = "Scope functions (dark)", showBackground = true)
 @Composable
-private fun KotlinVariablesDarkPreview() {
+private fun ScopeFunctionsPreview() {
     AndroidSampleTheme(darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            KotlinVariablesScreen()
+            ScopeFunctionsScreen()
         }
     }
 }
