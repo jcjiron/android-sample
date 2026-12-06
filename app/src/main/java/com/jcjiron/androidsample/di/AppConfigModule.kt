@@ -1,14 +1,14 @@
 package com.jcjiron.androidsample.di
 
-import com.jcjiron.androidsample.AppConfig
 import com.jcjiron.androidsample.BuildConfig
+import com.jcjiron.androidsample.core.AppConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** Le dice a Hilt cómo crear `AppConfig`: con la URL y el modo debug del build type. */
+/** Le pasa a `:core` la URL y el modo debug que vienen del build type de ESTA app. */
 @Module
 @InstallIn(SingletonComponent::class)
 object AppConfigModule {
