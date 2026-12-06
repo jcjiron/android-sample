@@ -1,5 +1,6 @@
 package com.jcjiron.androidsample.data.remote
 
+import com.jcjiron.androidsample.data.local.CharacterEntity
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -31,4 +32,15 @@ data class CharacterDto(
 @Serializable
 data class LocationDto(
     val name: String,
+)
+
+fun CharacterDto.toEntity() = CharacterEntity(
+    id = id,
+    name = name,
+    status = status,
+    species = species,
+    gender = gender,
+    origin = origin.name,
+    location = location.name,
+    imageUrl = image,
 )
