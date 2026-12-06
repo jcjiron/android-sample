@@ -1,8 +1,12 @@
 # android-sample
 
 Demo de Android que consume la [Rick and Morty API](https://rickandmortyapi.com/documentation).
-Es el mismo demo hecho tres veces con MVVM, MVI y MVP, para comparar patrones resolviendo
-exactamente el mismo problema.
+Son cinco apps, cada una para explicar un tema:
+
+- **Arquitectura** (`:app`, `:app-mvi`, `:app-mvp`): el mismo demo hecho tres veces con
+  MVVM, MVI y MVP, para comparar patrones resolviendo exactamente el mismo problema.
+- **Fundamentos** (`:app-fundamentals`): los 4 componentes de Android.
+- **Coroutines** (`:app-coroutines`): hilos, `launch`/`async`, cancelación y `Job` vs `SupervisorJob`.
 
 Las tres apps de arquitectura tienen tres pestañas:
 
@@ -18,15 +22,20 @@ Las tres apps de arquitectura tienen tres pestañas:
 | `:app` | **MVVM** (ViewModel + LiveData). Es la que se sube a Play Store | `com.jcjiron.androidsample` |
 | `:app-mvi` | **MVI** (State + Intent + Reducer, StateFlow) | `com.jcjiron.androidsample.mvi` |
 | `:app-mvp` | **MVP** (Contract + Presenter + View) | `com.jcjiron.androidsample.mvp` |
+| `:app-fundamentals` | **Fundamentos**: Activity, Service, BroadcastReceiver y ContentProvider | `com.jcjiron.androidsample.fundamentals` |
+| `:app-coroutines` | **Coroutines**: dispatchers e hilos, `withContext`, `launch`/`async`, cancelación, `Job` vs `SupervisorJob` | `com.jcjiron.androidsample.coroutines` |
 
 Las tres apps de arquitectura comparten datos, tema y la UI de la lista (`CharactersContent`, que
 no tiene estado). **Lo único que cambia es quién maneja el estado**, y eso es lo que se compara.
-Las tres se pueden instalar a la vez en el mismo teléfono (*R&M MVVM*, *R&M MVI*, *R&M MVP*).
+Las cinco se pueden instalar a la vez en el mismo teléfono (*R&M MVVM*, *R&M MVI*, *R&M MVP*,
+*R&M Fundamentos*, *R&M Coroutines*).
 
 ```
-:app ──────┐
-:app-mvi ──┼──▶ :core  (domain ← data, di, theme, UI sin estado)
-:app-mvp ──┘
+:app ──────────────┐
+:app-mvi ──────────┤
+:app-mvp ──────────┼──▶ :core  (domain ← data, di, theme, UI sin estado)
+:app-fundamentals ─┤
+:app-coroutines ───┘
 ```
 
 ## Los tres patrones, lado a lado
@@ -91,12 +100,67 @@ app-mvi/   → presentation/characters/CharactersContract.kt, CharactersReducer.
 app-mvp/   → presentation/characters/CharactersContract.kt, CharactersPresenter.kt; di/PresenterModule.kt
 ```
 
+## Fundamentos: los 4 componentes de Android (`:app-fundamentals`)
+
+| Componente | Archivo | Qué hace en el demo |
+|---|---|---|
+| **Activity** | `presentation/detail/CharacterDetailActivity.kt` | Al tocar una card se abre el detalle con un **Intent explícito** (lleva el `id`). El botón *Compartir* usa un **Intent implícito** (`ACTION_SEND`) y Android pregunta con qué app |
+| **Service** | `components/service/DownloadAllService.kt` | *Foreground service* de tipo `dataSync`: el botón **Descargar todo** baja todas las páginas a Room para usar la app sin internet. El avance se ve en una notificación y sigue aunque salgas de la app |
+| **BroadcastReceiver** | `components/receiver/BroadcastReceivers.kt`, `DownloadEvents.kt` | **Del sistema:** al prender el modo avión aparece el aviso "mostrando datos guardados". **Propio:** el Service manda `DOWNLOAD_FINISHED` al terminar y la pantalla muestra "Descarga completa: N personajes" |
+| **ContentProvider** | `components/provider/CharactersProvider.kt`, `CharactersContract.kt` | Expone la caché de Room en `content://<applicationId>.provider/characters`. **Solo lectura y cerrado** con un permiso `signature`: solo lo leen apps firmadas con la misma llave. La app misma lo usa para contar los personajes al terminar la descarga |
+
+Para enseñarlo:
+
+```bash
+# Modo avión desde la terminal (o desde los ajustes rápidos del teléfono)
+adb shell cmd connectivity airplane-mode enable
+adb shell cmd connectivity airplane-mode disable
+
+# El ContentProvider está cerrado: adb no tiene la firma de la app
+adb shell content query --uri content://com.jcjiron.androidsample.fundamentals.provider/characters
+# → SecurityException: Permission Denial ... requires com.jcjiron.androidsample.fundamentals.permission.READ_CHARACTERS
+```
+
+Otra app de la empresa, firmada con la misma llave, lo lee así:
+
+```xml
+<uses-permission android:name="com.jcjiron.androidsample.fundamentals.permission.READ_CHARACTERS" />
+```
+```kotlin
+contentResolver.query(Uri.parse("content://com.jcjiron.androidsample.fundamentals.provider/characters"), null, null, null, null)
+```
+
+## Coroutines (`:app-coroutines`)
+
+Una pantalla con demos que se ejecutan al tocarlas y una **consola** que muestra, para cada paso,
+cuántos milisegundos pasaron y **en qué hilo corrió** (`main`, `DefaultDispatcher-worker-1`…).
+El código está en `presentation/CoroutinesViewModel.kt`.
+
+| Demo | Qué enseña |
+|---|---|
+| **Dispatchers** | `Main` (hilo de la UI), `IO` (red/disco), `Default` (cálculo pesado) y `Unconfined` (sigue en el hilo donde despierta). La consola muestra el nombre real de cada hilo |
+| **withContext** | Cambiar de hilo solo para un bloque y regresar con el resultado sin congelar la UI |
+| **launch vs async** | Tres tareas de 700 ms: una tras otra ~2.1 s, con `async` en paralelo ~0.7 s |
+| **async con la API real** | Lo mismo con peticiones reales a la API: 3 páginas secuenciales contra 3 en paralelo |
+| **Cancelación** | `cancelAndJoin()`, `isActive`, y por qué el `finally` siempre corre |
+| **Job normal** | Tres hijos; B falla y el padre cancela a **todos** (A y C no terminan) |
+| **SupervisorJob** | Los mismos tres hijos; B falla y **solo B muere** (A y C terminan). Es lo que usa `viewModelScope` |
+
+## Build types y flavors
+
+- `debug`: `applicationIdSuffix = ".debug"`, logging HTTP completo.
+- `release`: sin sufijo.
+- Cada build type define `BuildConfig.BASE_URL` con `buildConfigField` (`buildConfig = true`).
+- Los product flavors (`dev` / `prod`) están declarados y comentados en `app/build.gradle.kts`.
+
 ## Correr
 
 ```bash
 ./gradlew :app:installDebug       # MVVM
 ./gradlew :app-mvi:installDebug   # MVI
 ./gradlew :app-mvp:installDebug   # MVP
+./gradlew :app-fundamentals:installDebug   # 4 componentes de Android
+./gradlew :app-coroutines:installDebug     # coroutines e hilos
 ```
 
 En Android Studio, elegir el módulo en el selector de configuración junto al botón Run.
