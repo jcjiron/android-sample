@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">AndroidSample</string>
+    <!-- app_name ya no vive aquí: cada build type lo define con resValue en app/build.gradle.kts -->
+    <string name="build_info_title">Así se compiló esta app</string>
 </resources>

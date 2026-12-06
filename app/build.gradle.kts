@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -13,29 +15,60 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            // com.jcjiron.androidsample.debug: se instala junto a la de release sin pisarla.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            resValue("string", "app_name", "AndroidSample Debug")
+            buildConfigField("String", "BASE_URL", "\"https://rickandmortyapi.com/api/\"")
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = false // R8 se activa en el episodio de R8 / ProGuard
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            resValue("string", "app_name", "AndroidSample")
+            buildConfigField("String", "BASE_URL", "\"https://rickandmortyapi.com/api/\"")
+            // Temporal: firmamos el release con la llave de debug para poder instalarlo.
+            // En el episodio de firma lo cambiamos por la llave de producción.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Los product flavors se declaran desde el inicio, aunque sea comentados:
+    // tarde o temprano se ocupan (los activamos en el episodio de flavors).
+    // flavorDimensions += "environment"
+    // productFlavors {
+    //     create("dev") {
+    //         dimension = "environment"
+    //         applicationIdSuffix = ".dev"
+    //     }
+    //     create("prod") {
+    //         dimension = "environment"
+    //     }
+    // }
+
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
+
     buildFeatures {
         compose = true
+        buildConfig = true // genera la clase BuildConfig con BASE_URL, BUILD_TYPE, etc.
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

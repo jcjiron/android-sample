@@ -1,4 +1,4 @@
-package com.jcjiron.androidsample.ui.theme
+package com.jcjiron.androidsample.presentation.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
