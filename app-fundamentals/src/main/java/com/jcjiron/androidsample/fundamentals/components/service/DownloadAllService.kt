@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.jcjiron.androidsample.fundamentals.R
+import com.jcjiron.androidsample.fundamentals.components.receiver.DownloadEvents
 import com.jcjiron.androidsample.core.domain.repository.CharacterRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +32,7 @@ import javax.inject.Inject
  *
  * Es un *foreground service* de tipo `dataSync`: descarga todas las páginas de personajes a Room
  * para usar la app sin internet, y muestra el avance en una notificación (Android obliga a que
- * un foreground service tenga notificación visible).
+ * un foreground service tenga notificación visible). Al terminar avisa con un broadcast propio.
  *
  * Play Store: el tipo `dataSync` se declara en el manifiesto y en Play Console
  * (App content → Foreground service permissions) con una explicación y un video corto.
@@ -63,6 +64,7 @@ class DownloadAllService : Service() {
                 showNotification(progressNotification(page, totalPages))
             }
             result.exceptionOrNull()?.let { Log.w(TAG, "La descarga falló", it) }
+            sendBroadcast(DownloadEvents.finishedIntent(this@DownloadAllService, result.isSuccess))
             ServiceCompat.stopForeground(this@DownloadAllService, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }

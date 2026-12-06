@@ -18,4 +18,9 @@
     <string name="download_notification_title">Descargando personajes para usar sin internet</string>
     <string name="download_notification_starting">Iniciando…</string>
     <string name="download_notification_progress">Página %1$d de %2$d</string>
+
+    <!-- Broadcasts -->
+    <string name="download_finished">Descarga completa: %1$d personajes guardados</string>
+    <string name="download_failed">No se pudo completar la descarga</string>
+    <string name="airplane_mode_banner">Modo avión activado: mostrando datos guardados</string>
 </resources>
