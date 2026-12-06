@@ -160,6 +160,16 @@ generarlas en Android Studio está en [`signing/README.md`](signing/README.md). 
 
 Sin llaves el proyecto sigue compilando: el release se firma con la llave debug y Gradle avisa.
 
+### Foreground service (`dataSync`)
+
+`:app` (la de Play Store) no usa foreground services. `DownloadAllService` vive en
+`:app-fundamentals`; si algún día se publica una app con un servicio así, este es el trámite:
+es un foreground service de tipo `dataSync` y Play Console pide
+declararlo en **App content → Foreground service permissions**: elegir *Data sync*, explicar para
+qué se usa ("descargar el catálogo de personajes para usarlo sin conexión") y adjuntar un video
+corto mostrando el botón *Descargar todo* y la notificación de progreso. En Android 15 este tipo de
+servicio tiene un límite de 6 horas al día; esta descarga tarda segundos.
+
 ### R8 / ProGuard
 
 - `release` tiene `isMinifyEnabled = true` e `isShrinkResources = true`.
