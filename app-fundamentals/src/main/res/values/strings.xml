@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">R&amp;M Fundamentos</string>
+    <string name="main_title">Fundamentos de Android</string>
+
+    <!-- Activity de detalle -->
+    <string name="back">Regresar</string>
+    <string name="share">Compartir</string>
+    <string name="share_chooser_title">Compartir personaje</string>
+    <string name="share_text">%1$s (%2$s), visto por última vez en %3$s. %4$s</string>
+    <string name="detail_species">Especie</string>
+    <string name="detail_gender">Género</string>
+    <string name="detail_origin">Origen</string>
+    <string name="detail_location">Última ubicación</string>
+</resources>
