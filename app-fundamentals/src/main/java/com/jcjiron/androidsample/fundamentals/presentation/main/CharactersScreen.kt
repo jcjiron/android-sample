@@ -1,5 +1,6 @@
 package com.jcjiron.androidsample.fundamentals.presentation.main
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,15 +18,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jcjiron.androidsample.fundamentals.R
+import com.jcjiron.androidsample.fundamentals.components.provider.CharactersContract
 import com.jcjiron.androidsample.fundamentals.components.receiver.BroadcastReceiverEffect
 import com.jcjiron.androidsample.fundamentals.components.receiver.DownloadEvents
 import com.jcjiron.androidsample.fundamentals.components.receiver.rememberAirplaneModeOn
 import com.jcjiron.androidsample.core.presentation.characters.CharactersContent
 import com.jcjiron.androidsample.core.presentation.theme.AppTheme
 import com.jcjiron.androidsample.fundamentals.presentation.detail.CharacterDetailActivity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** Lista de personajes con Activity, Service y Broadcasts conectados. */
+/** Lista de personajes con los 4 componentes conectados: Activity, Service, Broadcast y ContentProvider. */
 @Composable
 fun CharactersScreen(
     snackbarHostState: SnackbarHostState,
@@ -42,11 +46,13 @@ fun CharactersScreen(
     val scope = rememberCoroutineScope()
     val isAirplaneModeOn = rememberAirplaneModeOn()
 
-    // Broadcast propio: el DownloadAllService avisa que terminó.
+    // Broadcast propio: el DownloadAllService avisa que terminó. El total se lee a través del
+    // ContentProvider, igual que lo haría otra app de la empresa firmada con la misma llave.
     BroadcastReceiverEffect(DownloadEvents.ACTION_FINISHED) { intent ->
         scope.launch {
             val message = if (intent.getBooleanExtra(DownloadEvents.EXTRA_SUCCESS, false)) {
-                context.getString(R.string.download_finished, characters.size)
+                val total = withContext(Dispatchers.IO) { countCachedCharacters(context) }
+                context.getString(R.string.download_finished, total)
             } else {
                 context.getString(R.string.download_failed)
             }
@@ -87,3 +93,9 @@ private fun AirplaneModeBanner() {
         )
     }
 }
+
+private fun countCachedCharacters(context: Context): Int =
+    context.contentResolver
+        .query(CharactersContract.contentUri(context), null, null, null, null)
+        ?.use { it.count }
+        ?: 0

@@ -7,6 +7,16 @@
     <!-- Android 13+: permiso para mostrar la notificación de progreso. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!--
+        ContentProvider cerrado: solo pueden leerlo apps firmadas con la MISMA llave que esta
+        (protectionLevel="signature"). Cualquier otra app recibe "Permission Denial".
+    -->
+    <permission
+        android:name="${applicationId}.permission.READ_CHARACTERS"
+        android:description="@string/permission_read_characters_description"
+        android:label="@string/permission_read_characters_label"
+        android:protectionLevel="signature" />
+
     <application
         android:name=".FundamentalsApp"
         android:allowBackup="true"
@@ -35,6 +45,14 @@
             android:name=".components.service.DownloadAllService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- ContentProvider: solo lectura y protegido por el permiso signature de arriba. -->
+        <provider
+            android:name=".components.provider.CharactersProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="true"
+            android:readPermission="${applicationId}.permission.READ_CHARACTERS"
+            android:writePermission="${applicationId}.permission.READ_CHARACTERS" />
     </application>
 
 </manifest>

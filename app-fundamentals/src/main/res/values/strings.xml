@@ -23,4 +23,8 @@
     <string name="download_finished">Descarga completa: %1$d personajes guardados</string>
     <string name="download_failed">No se pudo completar la descarga</string>
     <string name="airplane_mode_banner">Modo avión activado: mostrando datos guardados</string>
+
+    <!-- ContentProvider -->
+    <string name="permission_read_characters_label">Leer personajes de R&amp;M</string>
+    <string name="permission_read_characters_description">Permite leer los personajes guardados sin conexión.</string>
 </resources>
