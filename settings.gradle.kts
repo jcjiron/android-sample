@@ -24,3 +24,4 @@ rootProject.name = "AndroidSample"
 include(":core")
 include(":app")      // MVVM
 include(":app-mvi")  // mismo demo con MVI
+include(":app-mvp")  // mismo demo con MVP
