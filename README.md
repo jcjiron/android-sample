@@ -98,6 +98,7 @@ core/src/main/java/com/jcjiron/androidsample/core/
 app/       → presentation/characters/CharactersViewModel.kt (MVVM)
 app-mvi/   → presentation/characters/CharactersContract.kt, CharactersReducer.kt, CharactersViewModel.kt
 app-mvp/   → presentation/characters/CharactersContract.kt, CharactersPresenter.kt; di/PresenterModule.kt
+signing/   → llaves de firma (no van en git)
 ```
 
 ## Fundamentos: los 4 componentes de Android (`:app-fundamentals`)
@@ -145,6 +146,19 @@ El código está en `presentation/CoroutinesViewModel.kt`.
 | **Cancelación** | `cancelAndJoin()`, `isActive`, y por qué el `finally` siempre corre |
 | **Job normal** | Tres hijos; B falla y el padre cancela a **todos** (A y C no terminan) |
 | **SupervisorJob** | Los mismos tres hijos; B falla y **solo B muere** (A y C terminan). Es lo que usa `viewModelScope` |
+
+## Publicar en Play Store
+
+### Firma
+
+Las llaves van en `signing/` y `app/build.gradle.kts` las carga desde ahí. El paso a paso para
+generarlas en Android Studio está en [`signing/README.md`](signing/README.md). En resumen:
+
+1. Generar `signing/release.jks` (alias `upload`).
+2. Copiar `signing/keystore.properties.example` → `signing/keystore.properties` y poner las contraseñas.
+3. `./gradlew :app:bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`.
+
+Sin llaves el proyecto sigue compilando: el release se firma con la llave debug y Gradle avisa.
 
 ## Build types y flavors
 
