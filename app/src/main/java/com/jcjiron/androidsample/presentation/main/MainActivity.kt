@@ -5,21 +5,30 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.jcjiron.androidsample.AppConfig
+import androidx.lifecycle.lifecycleScope
+import com.jcjiron.androidsample.data.remote.RemoteDataSource
 import com.jcjiron.androidsample.presentation.theme.AndroidSampleTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    // Hilt la llena antes de onCreate: nadie escribe `AppConfig(...)` a mano.
+    // Prueba temporal de la red: en el episodio 11 esto lo hace el ViewModel.
     @Inject
-    lateinit var appConfig: AppConfig
+    lateinit var remoteDataSource: RemoteDataSource
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("AndroidSample", "Hilt inyectó: $appConfig")
+        lifecycleScope.launch {
+            runCatching { remoteDataSource.getCharacters(page = 1) }
+                .onSuccess { page ->
+                    Log.d("AndroidSample", "${page.info.count} personajes en ${page.info.pages} páginas")
+                    Log.d("AndroidSample", "El primero: ${page.results.first().name}")
+                }
+                .onFailure { error -> Log.e("AndroidSample", "Falló la red", error) }
+        }
         enableEdgeToEdge()
         setContent {
             AndroidSampleTheme {
